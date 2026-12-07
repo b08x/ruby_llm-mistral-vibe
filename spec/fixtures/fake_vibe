@@ -1,0 +1,87 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "json"
+
+# Minimal fake `vibe` CLI executable used by the RSpec suite.
+module FakeVibe
+  module_function
+
+  def run
+    if ARGV.include?("--version") || ARGV.include?("-v")
+      version = ENV.fetch "FAKE_VIBE_VERSION", "vibe 3.0.4"
+      emit_stdout "#{version}\n"
+      exit 0
+    else
+      execute_invocation
+    end
+  end
+
+  def execute_invocation
+    record_invocation
+    sleep Float(ENV["FAKE_VIBE_SLEEP"]) if ENV["FAKE_VIBE_SLEEP"]
+    write_export flag_value("--output-dir")
+    handle_exit_code
+    emit_output(flag_value("--output") || "text")
+  end
+
+  def flag_value flag
+    idx = ARGV.index flag
+    idx ? ARGV[idx + 1] : nil
+  end
+
+  def read_optional_file path
+    path && File.exist?(path) ? File.read(path) : nil
+  end
+
+  def record_invocation
+    record_path = ENV.fetch "FAKE_VIBE_RECORD_FILE", nil
+    return unless record_path
+
+    File.write record_path, JSON.generate(invocation_payload)
+  end
+
+  def invocation_payload
+    {
+      argv: ARGV,
+      cwd: Dir.pwd,
+      vibe_home: ENV.fetch("VIBE_HOME", nil),
+      vibe_model: ENV.fetch("VIBE_MODEL", nil),
+      prompt: read_optional_file(flag_value("--prompt-file")),
+      system_prompt: read_optional_file(flag_value("--system-prompt-file"))
+    }
+  end
+
+  def write_export output_dir
+    return unless output_dir
+
+    content = ENV["FAKE_VIBE_EXPORT_JSON"] ||
+              read_optional_file(ENV.fetch("FAKE_VIBE_EXPORT_FILE", nil))
+    File.write File.join(output_dir, "export.json"), content if content
+  end
+
+  def handle_exit_code
+    exit_code = ENV.fetch("FAKE_VIBE_EXIT_CODE", "0").to_i
+    return if exit_code.zero?
+
+    warn ENV["FAKE_VIBE_STDERR"] if ENV["FAKE_VIBE_STDERR"]
+    exit exit_code
+  end
+
+  def emit_output output_format
+    payload = if output_format == "streaming"
+                ENV["FAKE_VIBE_STREAM_OUTPUT"] ||
+                  read_optional_file(ENV.fetch("FAKE_VIBE_STREAM_FILE", nil))
+              else
+                ENV["FAKE_VIBE_JSON_OUTPUT"] ||
+                  read_optional_file(ENV.fetch("FAKE_VIBE_JSON_FILE", nil))
+              end
+    emit_stdout payload if payload
+  end
+
+  def emit_stdout text
+    IO.open(1, "w", autoclose: false) { |io| io.write text }
+  end
+end
+
+FakeVibe.run

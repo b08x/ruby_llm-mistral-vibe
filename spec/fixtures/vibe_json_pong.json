@@ -1,0 +1,62 @@
+[
+  {
+    "id": "user-turn-7d1f943e1d1850e71e89e0e2dc99f791-1",
+    "sessionId": "debd5210-1f3e-8b19-1382-29b917cf9ce3",
+    "turnId": "turn-7d1f943e1d1850e71e89e0e2dc99f791",
+    "inputEntryId": null,
+    "createdAt": 1796655434766,
+    "updatedAt": 1796655434766,
+    "generationStatus": "completed",
+    "relatedEntryId": null,
+    "type": "message",
+    "role": "user",
+    "content": [
+      {
+        "type": "text",
+        "text": "Reply with exactly: pong"
+      }
+    ],
+    "source": "turn_start",
+    "userDisplayContent": null,
+    "outcome": null
+  },
+  {
+    "id": "reasoning-da0910a1-fc37-5260-92e3-3dc92dc2ae4f-0",
+    "sessionId": "debd5210-1f3e-8b19-1382-29b917cf9ce3",
+    "turnId": "turn-7d1f943e1d1850e71e89e0e2dc99f791",
+    "inputEntryId": "user-turn-7d1f943e1d1850e71e89e0e2dc99f791-1",
+    "createdAt": 1796655436228,
+    "updatedAt": 1796655436228,
+    "generationStatus": "completed",
+    "relatedEntryId": null,
+    "type": "reasoning",
+    "text": "The user asked me to reply with exactly \"pong\". This is a trivial request — no tools needed, just a one-word response.",
+    "summary": [],
+    "outcome": {
+      "type": "committed"
+    }
+  },
+  {
+    "id": "assistant-da0910a1-fc37-5260-92e3-3dc92dc2ae4f",
+    "sessionId": "debd5210-1f3e-8b19-1382-29b917cf9ce3",
+    "turnId": "turn-7d1f943e1d1850e71e89e0e2dc99f791",
+    "inputEntryId": "user-turn-7d1f943e1d1850e71e89e0e2dc99f791-1",
+    "createdAt": 1796655436228,
+    "updatedAt": 1796655436228,
+    "generationStatus": "completed",
+    "relatedEntryId": null,
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "pong"
+      }
+    ],
+    "source": "harness",
+    "userDisplayContent": null,
+    "outcome": {
+      "type": "committed"
+    }
+  }
+]

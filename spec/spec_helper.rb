@@ -1,0 +1,37 @@
+# frozen_string_literal: true
+
+require "simplecov"
+
+SimpleCov.start unless ENV["COVERAGE"] == "no"
+Bundler.require :tools
+
+require "ruby_llm-mistral_vibe"
+
+SPEC_ROOT = Pathname(__dir__).realpath.freeze
+
+Dir[SPEC_ROOT.join("support/**/*.rb")].each { |file| require file }
+
+RSpec.configure do |config|
+  config.color = true
+  config.disable_monkey_patching!
+  config.example_status_persistence_file_path = "./tmp/rspec-examples.txt"
+  config.filter_run_when_matching :focus
+  config.filter_run_excluding :live
+  config.formatter = ENV.fetch("CI", false) == "true" ? :progress : :documentation
+  config.order = :random
+  config.pending_failure_output = :no_backtrace
+  config.shared_context_metadata_behavior = :apply_to_host_groups
+  config.warnings = true
+
+  config.expect_with :rspec do |expectations|
+    expectations.syntax = :expect
+    expectations.include_chain_clauses_in_custom_matcher_descriptions = true
+  end
+
+  config.mock_with :rspec do |mocks|
+    mocks.verify_doubled_constant_names = true
+    mocks.verify_partial_doubles = true
+  end
+
+  Kernel.srand config.seed
+end
